@@ -3,5 +3,5 @@ Type=Application
 Name=Install HefftorLinux Basic
 Comment=Installer for HefftorLinux
 Categories=Utility;
-Exec=pkexec calamares -c /etc/calamares-basic
+Exec=/usr/local/bin/hefftor-installer basic
 Icon=hefftorlinux

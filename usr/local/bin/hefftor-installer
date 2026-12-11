@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Start the HefftorLinux Calamares installer as root.
+#   hefftor-installer [basic|expert] [-d]
+# Calamares needs the user's X display, which pkexec strips from the
+# environment, so pass DISPLAY/XAUTHORITY (or Wayland) through explicitly.
+mode="${1:-basic}"; shift || true
+case "${mode}" in
+    basic|expert) ;;
+    *) echo "usage: hefftor-installer [basic|expert] [-d]" >&2; exit 2 ;;
+esac
+conf="/etc/calamares-${mode}"
+[[ -d "${conf}" ]] || conf="/etc/calamares"
+
+if pgrep -x calamares >/dev/null; then
+    echo "Calamares is already running" >&2
+    exit 0
+fi
+
+args=(calamares -c "${conf}" "$@")
+if [[ ${EUID} -eq 0 ]]; then
+    exec "${args[@]}"
+fi
+
+env=(DISPLAY="${DISPLAY}" XAUTHORITY="${XAUTHORITY:-${HOME}/.Xauthority}"
+     LANG="${LANG:-en_US.UTF-8}" QT_QPA_PLATFORMTHEME="${QT_QPA_PLATFORMTHEME:-}")
+[[ -n "${WAYLAND_DISPLAY}" ]] && env+=(WAYLAND_DISPLAY="${WAYLAND_DISPLAY}"
+                                       XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR}")
+exec pkexec env "${env[@]}" "${args[@]}"
