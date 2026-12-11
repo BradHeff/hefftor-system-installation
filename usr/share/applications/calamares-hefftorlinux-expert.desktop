@@ -3,5 +3,5 @@ Type=Application
 Name=Install HefftorLinux Expert
 Comment=Installer for HefftorLinux
 Categories=Utility;
-Exec=pkexec calamares -c /etc/calamares-expert
+Exec=/usr/local/bin/hefftor-installer expert
 Icon=hefftorlinux
