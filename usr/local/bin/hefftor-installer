@@ -23,6 +23,12 @@ fi
 
 env=(DISPLAY="${DISPLAY}" XAUTHORITY="${XAUTHORITY:-${HOME}/.Xauthority}"
      LANG="${LANG:-en_US.UTF-8}" QT_QPA_PLATFORMTHEME="${QT_QPA_PLATFORMTHEME:-}")
-[[ -n "${WAYLAND_DISPLAY}" ]] && env+=(WAYLAND_DISPLAY="${WAYLAND_DISPLAY}"
-                                       XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR}")
+# With an X display (Xwayland on GNOME), run Calamares as an X11 client so the
+# compositor draws its window frame in the desktop's (dark) style. Qt's own
+# Wayland frame is always light for a root app with no session bus.
+if [[ -n "${DISPLAY}" ]]; then
+    env+=(QT_QPA_PLATFORM=xcb)
+elif [[ -n "${WAYLAND_DISPLAY}" ]]; then
+    env+=(WAYLAND_DISPLAY="${WAYLAND_DISPLAY}" XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR}")
+fi
 exec pkexec env "${env[@]}" "${args[@]}"
