@@ -23,10 +23,22 @@ fi
 
 env=(DISPLAY="${DISPLAY}" XAUTHORITY="${XAUTHORITY:-${HOME}/.Xauthority}"
      LANG="${LANG:-en_US.UTF-8}" QT_QPA_PLATFORMTHEME="${QT_QPA_PLATFORMTHEME:-}")
+# Root has no cursor theme of its own: pass on the session's, if it set one.
+[[ -n "${XCURSOR_THEME}" ]] && env+=(XCURSOR_THEME="${XCURSOR_THEME}")
+[[ -n "${XCURSOR_SIZE}" ]] && env+=(XCURSOR_SIZE="${XCURSOR_SIZE}")
 # With an X display (Xwayland on GNOME), run Calamares as an X11 client so the
 # compositor draws its window frame in the desktop's (dark) style. Qt's own
 # Wayland frame is always light for a root app with no session bus.
-if [[ -n "${DISPLAY}" ]]; then
+if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE}" && -n "${WAYLAND_DISPLAY}" ]]; then
+    # Hyprland: run as a native Wayland client. Under Xwayland the modal
+    # "Install Now" dialog fought the main window for focus whenever the
+    # pointer left it, and the pointer vanished. Hyprland draws no title
+    # bars, so Qt's own (light) frame is turned off too.
+    socket="${WAYLAND_DISPLAY}"
+    [[ "${socket}" == /* ]] || socket="${XDG_RUNTIME_DIR}/${socket}"
+    env+=(QT_QPA_PLATFORM=wayland WAYLAND_DISPLAY="${socket}" XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR}"
+          QT_WAYLAND_DISABLE_WINDOWDECORATION=1)
+elif [[ -n "${DISPLAY}" ]]; then
     env+=(QT_QPA_PLATFORM=xcb)
     # Hyprland starts Xwayland with no auth file and lets only the session
     # user in, so root's Calamares can't connect. Let local root in too.
