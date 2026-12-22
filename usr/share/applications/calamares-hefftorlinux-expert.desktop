@@ -5,3 +5,4 @@ Comment=Choose your kernel, browsers, office suite and extra software
 Categories=Utility;
 Exec=/usr/local/bin/hefftor-installer expert
 Icon=hefftorlinux
+NoDisplay=true

@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Install HefftorLinux (Standard)
+Name=Install HefftorLinux
 Comment=Install the full desktop with the recommended settings
 Categories=Utility;
 Exec=/usr/local/bin/hefftor-installer basic
