@@ -8,8 +8,20 @@ case "${mode}" in
     basic|expert) ;;
     *) echo "usage: hefftor-installer [basic|expert] [-d]" >&2; exit 2 ;;
 esac
+
+show_error() {
+    printf '%s\n' "$1" >&2
+    if [[ -n "${DISPLAY}${WAYLAND_DISPLAY}" ]] && command -v zenity >/dev/null; then
+        zenity --error --title='HefftorLinux Installer' --no-markup --text="$1" || true
+    fi
+}
+
 conf="/etc/calamares-${mode}"
 [[ -d "${conf}" ]] || conf="/etc/calamares"
+if [[ ! -r "${conf}/settings.conf" ]]; then
+    show_error "The installer could not read ${conf}/settings.conf."
+    exit 1
+fi
 
 if pgrep -x calamares >/dev/null; then
     echo "Calamares is already running" >&2
@@ -48,4 +60,25 @@ elif [[ -n "${DISPLAY}" ]]; then
 elif [[ -n "${WAYLAND_DISPLAY}" ]]; then
     env+=(WAYLAND_DISPLAY="${WAYLAND_DISPLAY}" XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR}")
 fi
-exec pkexec env "${env[@]}" "${args[@]}"
+
+# Keep terminal and debugging output available as it happens. Desktop and
+# Welcome launchers have no terminal, so show errors there in a dialog.
+if [[ -t 2 ]]; then
+    exec pkexec env "${env[@]}" "${args[@]}"
+fi
+if ! error_log=$(mktemp); then
+    show_error 'The installer could not create a temporary file for its error output.'
+    exit 1
+fi
+trap 'rm -f -- "$error_log"' EXIT
+
+pkexec env "${env[@]}" "${args[@]}" 2>"${error_log}"
+status=$?
+if [[ ${status} -ne 0 && ${status} -ne 126 ]]; then
+    message="The installer stopped with exit status ${status}."
+    if [[ -s "${error_log}" ]]; then
+        message+=$'\n\n'"$(tail -c 1500 -- "${error_log}")"
+    fi
+    show_error "${message}"
+fi
+exit "${status}"

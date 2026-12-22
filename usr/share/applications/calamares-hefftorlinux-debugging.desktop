@@ -5,3 +5,4 @@ Comment=Installer for HefftorLinux to debug
 Categories=Utility;
 Exec=/usr/local/bin/hefftor-installer basic -d
 Icon=hefftorlinux
+NoDisplay=true
